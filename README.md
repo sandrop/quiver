@@ -56,7 +56,7 @@ command = "ls -la"
 
 ### Starter pack
 
-`defaults/commands.toml` holds 34 entries in six groups: sct tooling, prose
+`defaults/commands.toml` holds 35 entries in six groups: sct tooling, prose
 replies, Claude Code, git, files and search, and network. Copy it to the
 config path with:
 
@@ -76,7 +76,9 @@ Entries come in three kinds, since quiver inserts the text as typed:
   BSD-only flags.
 - Slash commands such as `/rename ` and `/model ...`. The sct tooling group
   calls `/cobtask-workflow:*`, `/cobtask-review:*` and
-  `/context-window-manager:*`, which need those plugins installed.
+  `/context-window-manager:*`, which need those plugins installed. Its
+  conductor entry stamps the batch with the current time through
+  `$(date +%Y-%m-%d-%H%M)` (see [Date substitution](#date-substitution)).
 - Prose replies such as `what do you recommend?`.
 
 ### Import from Pet
@@ -159,6 +161,31 @@ quiver: prompt unavailable (dialog); copied to clipboard
 When the copy fails too, the toast reads `quiver: could not insert or copy
 (<reasons>)`.
 
+### Date substitution
+
+An entry can carry the current date. Quiver replaces each `$(date)` and
+`$(date +FORMAT)` with the output of the system `date` when you insert it:
+
+```text
+/cobtask-workflow:conductor --mode manual --batch $(date +%Y-%m-%d-%H%M) --task-id ID
+```
+
+inserts as `... --batch 2026-12-08-0745 --task-id ID`. The starter pack ships
+this entry as `conductor batch stamped now`. The pane still lists the
+template, so you see what the entry will expand.
+
+- `%M` is minutes and `%m` is month: `%Y%m%d%H%M` is year, month, day, hour,
+  minute.
+- Only unquoted `$(date)` and `$(date +FORMAT)` expand. Quotes, flags such as
+  `-u` or `-v` (for example `$(date -u +%H)`), and any other `$(...)` stay as
+  typed, along with a `$(date)` inside one, such as `$(echo $(date))`.
+- Quiver runs `date` directly with the format as one argument, never through a
+  shell.
+- A `! ` shell entry inserts unexpanded; the shell expands it when you run it.
+- When `date` fails or a hook denies it, the text stays as typed, the insert
+  still happens, and a toast gives the reason:
+  `quiver: date failed (<reason>); inserted as typed`.
+
 ## Picking a command
 
 ```text
@@ -200,6 +227,10 @@ plugin API can switch the prompt into shell mode.
 Workaround: after inserting, move to the start of the prompt (Control-A on
 macOS), delete the `!`, type `!` again, then press Enter. Quiver shows a toast
 reminding you to do this (see [Inserting a command](#inserting-a-command)).
+
+## About this project
+
+I built this for myself, to my own specs, to solve problems I actually have. You're welcome to use it, fork it, and bend it to your needs. Just know that it's a personal project, not a supported product: I fix things as time permits, and I may not get to issues or pull requests quickly unless something is significantly broken and a critical blocker. Collaboration is very welcome, though, especially if you're running it on a platform or OS I don't have access to (ahem Windows & Linux), or want to add workflows, integrations, or patterns I haven't thought of. If that's you, open an issue or a PR and let's chat.
 
 ## Acknowledgements
 

@@ -34,6 +34,12 @@ label = "cobtask-close"
 command = "/cobtask-workflow:cobtask-close"
 tags = ["command", "cobtask", "sp"]
 
+# $(date +FORMAT) expands at insert time; replace ID with your task ids.
+[[command]]
+label = "conductor batch stamped now"
+command = "/cobtask-workflow:conductor --mode manual --batch $(date +%Y-%m-%d-%H%M) --task-id ID"
+tags = ["command", "cobtask", "sp"]
+
 
 # misc prose instructions
 [[command]]

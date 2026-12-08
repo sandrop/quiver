@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 - 2026-12-08
+
+- Breaking: a non-shell entry whose command holds `$(date)` or `$(date +FORMAT)` no longer inserts that text as typed; it inserts the `date` output. To keep the literal substitution, make the entry a `! ` shell entry (inserted unexpanded) or type the substitution into the prompt after inserting (QVR-0020).
+- An inserted command now expands `$(date)` and `$(date +FORMAT)` to the system `date` output at insert time, from both `/quiver-insert` and the pane. Quiver runs `date` with an argument list, never a shell; any other `$(...)` and any `$(date)` inside one, a quoted or flagged `date`, a failed `date` run and every `! ` shell entry insert as typed; a failed or denied run shows a toast with the reason. The pane still lists the raw template (QVR-0020).
+- The starter pack gains a `conductor batch stamped now` entry that uses `$(date +%Y-%m-%d-%H%M)`, now 35 entries; `init` never overwrites, so copy it into an existing config by hand (QVR-0020).
+
 ## 0.10.3 - 2026-11-20
 
 - Inserting a `! ` shell entry now shows a toast telling the person to retype the `!`, since Claude Code enters shell mode only on a typed `!` and no mod API call can switch it; the README says the same (QVR-0019).
