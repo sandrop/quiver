@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1 - 2026-12-10
+
+- A `$(date)` inside a substitution now stays as typed when a double-quoted string inside that substitution holds its own `$(...)`, and a date after such a substitution expands (QVR-0021).
+
 ## 0.11.0 - 2026-12-08
 
 - Breaking: a non-shell entry whose command holds `$(date)` or `$(date +FORMAT)` no longer inserts that text as typed; it inserts the `date` output. To keep the literal substitution, make the entry a `! ` shell entry (inserted unexpanded) or type the substitution into the prompt after inserting (QVR-0020).

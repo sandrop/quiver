@@ -1,7 +1,7 @@
 {
   "name": "quiver",
-  "version": "0.11.0",
-  "version-date": "2026-11-20",
+  "version": "0.11.1",
+  "version-date": "2026-12-10",
   "description": "Pick a saved command from a curated TOML pool and insert it into the Claude Code prompt",
   "types": "./types/index.d.ts",
   "author": {

@@ -13,21 +13,29 @@ const DATE = /\$\(date(?: \+([^()$`;|&'"]*))?\)/g;
 // True when `index` sits inside another `$(...)`, closed or not: that whole
 // substitution stays as typed, date included. Inside a substitution, quoted or
 // backslash-escaped parentheses are text, so they never open or close one;
-// outside one, a quote is prose (an apostrophe) and starts nothing.
+// outside one, a quote is prose (an apostrophe) and starts nothing. As in
+// bash, a `$(` inside double quotes opens its own substitution with its own
+// quotes, so the stack holds `$(`, `(`, `"` and `'` frames.
 function insideSubstitution(command: string, index: number): boolean {
-	const opens: boolean[] = [];
-	let quote = "";
+	const stack: string[] = [];
 	for (let i = 0; i < index; i++) {
 		const c = command.charAt(i);
-		if (quote) {
-			if (c === quote) quote = "";
-			else if (c === "\\" && quote === '"') i++;
+		const top = stack[stack.length - 1];
+		if (top === "'") {
+			if (c === "'") stack.pop();
+		} else if (top === '"') {
+			if (c === '"') stack.pop();
+			else if (c === "\\") i++;
+			else if (c === "$" && command[i + 1] === "(") {
+				stack.push("$(");
+				i++;
+			}
 		} else if (c === "\\") i++;
-		else if (opens.includes(true) && (c === "'" || c === '"')) quote = c;
-		else if (c === "(") opens.push(command[i - 1] === "$");
-		else if (c === ")") opens.pop();
+		else if (stack.includes("$(") && (c === "'" || c === '"')) stack.push(c);
+		else if (c === "(") stack.push(command[i - 1] === "$" ? "$(" : "(");
+		else if (c === ")" && (top === "$(" || top === "(")) stack.pop();
 	}
-	return opens.includes(true);
+	return stack.includes("$(");
 }
 
 export async function expandDates(
